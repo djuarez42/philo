@@ -6,7 +6,7 @@
 /*   By: djuarez <djuarez@student.42barcelona.      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/31 07:45:11 by djuarez           #+#    #+#             */
-/*   Updated: 2025/04/01 08:58:57 by djuarez          ###   ########.fr       */
+/*   Updated: 2025/04/16 20:36:44 by djuarez          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,18 @@
 #include <stdbool.h> 
 #include <pthread.h> // mutx inint destroy lock unlock
 #include <sys/time.h> //gettimeofday
+#include <limits.h> // INT_MAX
+#include <errno.h>
 
+//ANSI escape sequences
+# define RST "\033[0m"     /* Reset to default color */
+# define RED "\033[1;31m"  /* Bold Red */
+# define G   "\033[1;32m"  /* Bold Green */
+# define Y   "\033[1;33m"  /* Bold Yellow */
+# define B   "\033[1;34m"  /* Bold Blue */
+# define M   "\033[1;35m"  /* Bold Magenta */
+# define C   "\033[1;36m"  /* Bold Cyan */
+# define W   "\033[1;37m"  /* Bold White */
 
 typedef enum	e_opcode
 {
@@ -48,13 +59,15 @@ typedef struct	s_philo
 	int	id;
 	long	meals_counter;
 	bool	full;
-	t_fork	*left_fork;
-	t_fork	*right_fork;
+	long	last_time_meal; // time passed from last meal -> microseconds
+	t_fork	*first_fork;
+	t_fork	*second_fork;
 	pthread_t	thread_id; // a philo is a thread
+	t_table	*table;
 }		t_philo
 
 //***table***
-typedef	struct s_table
+struct s_table
 {
 	long	philo_nbr;
 	long	time_to_die;
@@ -64,8 +77,16 @@ typedef	struct s_table
 	long	start_simulation; //time simulation start;
 	bool	end_simulation // active when a philo dies or when all philos are full;
 	t_fork	*forks; //array to forks
-	t_philo	*philos;
+	t_philo	*philos; // array to philosophers
 }		t_table;
 
+//prototypes
 //**utils
 void    error_exit(const char *error);
+//**parsing
+void    parse_input(t_table *table, char **argv);
+//**safe functions
+void    safe_thread_handle(pthread_t *thread, void *(*foo)(void *),
+                void *data, t_opcode opcode);
+void    safe_mutex_handle(t_mtx *mutex, t_opcode opcode);
+void    *safe_malloc(size_t bytes);

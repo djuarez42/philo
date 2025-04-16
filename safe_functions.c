@@ -6,7 +6,7 @@
 /*   By: djuarez <djuarez@student.42barcelona.      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/01 07:57:05 by djuarez           #+#    #+#             */
-/*   Updated: 2025/04/01 09:30:57 by djuarez          ###   ########.fr       */
+/*   Updated: 2025/04/16 20:36:41 by djuarez          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,16 +26,19 @@ static	void handle_mutex_error(int status, t_opcode opcode)
 {
 	if (0 == status)
 		return ;
-	if (EINVAL == status && (LOCK == opcode || UNLOCK == opcode))
+	if (EINVAL == status && (LOCK == opcode || UNLOCK == opcode || 
+				DESTROY == opcode))
 		error_exit("The value specified by mutex is invalid.");
-	else if (EINVAL == status && (LOCK == opcode || UNLOCK == opcode))
+	else if (EINVAL == status && INIT == opcode)
 		error_exit("The value specified by attr is invalid.");
 	else if (EDEADLK == status)
-		error_exit("A deadlock would occur if the thread blocked waitting for mutex.");
+		error_exit("A deadlock would occur if the thread blocked 
+				waitting for mutex.");
 	else if (EPERM == status)
 		error_exit("The current thread does not hold a lock on mutex.");
 	else if (ENOMEM == status)
-		error_exit("The process cannot allocate enough memory to creaty another mutex");
+		error_exit("The process cannot allocate enough memory to create 
+				another mutex");
 	else if (EBUSY ==  status)
 		error_exit("Mutex is locked");
 }
@@ -71,4 +74,21 @@ static void	handle_thread_error(int status, t_opcode opcode)
 	else if (EDEADLK == status)
 		error_exit("A deadlock was detected of the value of"
 				"thread specifies the calling thread.");
+}
+
+//function to handle threats
+//create join detach
+void	safe_thread_handle(pthread_t *thread, void *(*foo)(void *),
+		void *data, t_opcode opcode)
+{
+	if (CREATE == opcode)
+		handle_thread_error(pthread_create(thread, NULL, foo, data), 
+				opcode);
+	else if (JOIN == opcode)
+		handle_thread_error(pthread_join(*thread, NULL), opcode);
+	else if (DETACH == opcode)
+		handle_thread_error(pthread_detach(*thread), opcode);
+	else
+		error_exit("Wrong opcode for thread_handle:"
+				"use <CREATE> <JOIN> <DETACH>");
 }
