@@ -6,7 +6,7 @@
 /*   By: djuarez <djuarez@student.42barcelona.      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/31 07:45:11 by djuarez           #+#    #+#             */
-/*   Updated: 2025/04/16 20:36:44 by djuarez          ###   ########.fr       */
+/*   Updated: 2025/04/24 16:27:07 by djuarez          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,6 +29,18 @@
 # define C   "\033[1;36m"  /* Bold Cyan */
 # define W   "\033[1;37m"  /* Bold White */
 
+//PHILO STATES
+typedef	enum	e_status
+{
+	EATING,
+	SLEEPING,
+	THINKING,
+	TAKE_FIRST_FORK,
+	TAKE_SECOND_FORK,
+	DIED,
+}		t_philo_status;
+
+//OPCODE for mutex | thread functions
 typedef enum	e_opcode
 {
 	LOCK,
@@ -39,6 +51,13 @@ typedef enum	e_opcode
 	JOIN,
 	DETACH,
 }		t_opcode;
+
+typedef enum	e_time_code
+{
+	SECOND,
+	MILLISECOND,
+	MICROSECOND,
+}		t_time_code;
 //***structures***
 typdef pthread_mutex_t t_mtx;
 
@@ -76,6 +95,9 @@ struct s_table
 	long	nbr_limit_meals; // [5] | FLAG if -1
 	long	start_simulation; //time simulation start;
 	bool	end_simulation // active when a philo dies or when all philos are full;
+	bool	all_threads_ready; // to synchro philos
+	t_mtx	table_mutex; // to avoid races while readin from table
+	t_mtx	write_mutex;
 	t_fork	*forks; //array to forks
 	t_philo	*philos; // array to philosophers
 }		t_table;
@@ -83,6 +105,8 @@ struct s_table
 //prototypes
 //**utils
 void    error_exit(const char *error);
+long    gettime(t_time_code time_code);
+void    precise_usleep(long usec, t_table *table);
 //**parsing
 void    parse_input(t_table *table, char **argv);
 //**safe functions
@@ -90,3 +114,11 @@ void    safe_thread_handle(pthread_t *thread, void *(*foo)(void *),
                 void *data, t_opcode opcode);
 void    safe_mutex_handle(t_mtx *mutex, t_opcode opcode);
 void    *safe_malloc(size_t bytes);
+//**synchro utils
+void    wait_all_threads(t_table *table);
+//**setters & getters
+void    set_bool(t_mtx *mutex, bool *dest, bool value);
+bool    get_bool(t_mtx *mutex, bool *value);
+long    get_long(t_mtx *mutex, long *value);
+void    set_long(t_mtx *mutex, long *dest, long value);
+bool    simulation_finished(t_table *table);

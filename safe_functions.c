@@ -6,7 +6,7 @@
 /*   By: djuarez <djuarez@student.42barcelona.      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/01 07:57:05 by djuarez           #+#    #+#             */
-/*   Updated: 2025/04/16 20:36:41 by djuarez          ###   ########.fr       */
+/*   Updated: 2025/04/22 15:49:49 by djuarez          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,7 +64,7 @@ static void	handle_thread_error(int status, t_opcode opcode)
 		error_exit("no resurces to create another thread");
 	else if (EPERM == status)
 		error_exit("the caller foes not have appropiate permission\n");
-	else if (EINVAL == STATUS && CREATE == opcode)
+	else if (EINVAL == status && CREATE == opcode)
 		error_exit("the value specified by attr is invalid.");
 	else if (EINVAL == status && (JOIN == opcode || DETACH == opcode))
 		error_exit("the value specified by thread is not joinable\n");
