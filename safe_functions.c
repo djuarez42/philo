@@ -6,7 +6,7 @@
 /*   By: djuarez <djuarez@student.42barcelona.      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/01 07:57:05 by djuarez           #+#    #+#             */
-/*   Updated: 2025/04/22 15:49:49 by djuarez          ###   ########.fr       */
+/*   Updated: 2025/04/26 13:50:57 by djuarez          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,13 +32,13 @@ static	void handle_mutex_error(int status, t_opcode opcode)
 	else if (EINVAL == status && INIT == opcode)
 		error_exit("The value specified by attr is invalid.");
 	else if (EDEADLK == status)
-		error_exit("A deadlock would occur if the thread blocked 
-				waitting for mutex.");
+		error_exit("A deadlock would occur if the thread blocked "
+				"waiting for mutex.");
 	else if (EPERM == status)
 		error_exit("The current thread does not hold a lock on mutex.");
 	else if (ENOMEM == status)
-		error_exit("The process cannot allocate enough memory to create 
-				another mutex");
+		error_exit("The process cannot allocate enough memory to " 
+				"create another mutex");
 	else if (EBUSY ==  status)
 		error_exit("Mutex is locked");
 }

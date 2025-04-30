@@ -6,7 +6,7 @@
 /*   By: djuarez <djuarez@student.42barcelona.      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/31 07:45:11 by djuarez           #+#    #+#             */
-/*   Updated: 2025/04/24 16:27:07 by djuarez          ###   ########.fr       */
+/*   Updated: 2025/04/26 17:06:04 by djuarez          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,9 @@
 # define M   "\033[1;35m"  /* Bold Magenta */
 # define C   "\033[1;36m"  /* Bold Cyan */
 # define W   "\033[1;37m"  /* Bold White */
+
+//write function macro
+#define	DEBUG_MODE	0
 
 //PHILO STATES
 typedef	enum	e_status
@@ -59,7 +62,7 @@ typedef enum	e_time_code
 	MICROSECOND,
 }		t_time_code;
 //***structures***
-typdef pthread_mutex_t t_mtx;
+typedef pthread_mutex_t t_mtx;
 
 //***iou for compiler
 typedef struct	s_table	t_table;
@@ -70,7 +73,7 @@ typedef struct	s_fork
 	t_mtx	fork;
 	int	fork_id;
 
-}		t_fork 
+}		t_fork; 
 
 //PHILOSOPHERS
 typedef struct	s_philo
@@ -78,12 +81,13 @@ typedef struct	s_philo
 	int	id;
 	long	meals_counter;
 	bool	full;
-	long	last_time_meal; // time passed from last meal -> microseconds
+	long	last_meal_time; // time passed from last meal -> microseconds
 	t_fork	*first_fork;
 	t_fork	*second_fork;
 	pthread_t	thread_id; // a philo is a thread
+	t_mtx	philo_mutex; // useful for races with the monitor
 	t_table	*table;
-}		t_philo
+}		t_philo;
 
 //***table***
 struct s_table
@@ -94,21 +98,26 @@ struct s_table
 	long	time_to_sleep;
 	long	nbr_limit_meals; // [5] | FLAG if -1
 	long	start_simulation; //time simulation start;
-	bool	end_simulation // active when a philo dies or when all philos are full;
+	bool	end_simulation; // active when a philo dies or when all philos are full;
 	bool	all_threads_ready; // to synchro philos
+	long	threads_running_nbr; // increase a table variable with all threads running
+	pthread_t	monitor; // monitor searchinf for dead
 	t_mtx	table_mutex; // to avoid races while readin from table
 	t_mtx	write_mutex;
 	t_fork	*forks; //array to forks
 	t_philo	*philos; // array to philosophers
-}		t_table;
+};
 
 //prototypes
 //**utils
 void    error_exit(const char *error);
 long    gettime(t_time_code time_code);
 void    precise_usleep(long usec, t_table *table);
+void    write_status(t_philo_status status, t_philo *philo, bool debug);
 //**parsing
 void    parse_input(t_table *table, char **argv);
+//init
+void    data_init(t_table *table);
 //**safe functions
 void    safe_thread_handle(pthread_t *thread, void *(*foo)(void *),
                 void *data, t_opcode opcode);
@@ -116,6 +125,9 @@ void    safe_mutex_handle(t_mtx *mutex, t_opcode opcode);
 void    *safe_malloc(size_t bytes);
 //**synchro utils
 void    wait_all_threads(t_table *table);
+bool    all_threads_running(t_mtx *mutex, long *threads,
+                long philo_nbr);
+void    increase_long(t_mtx *mutex, long *value);
 //**setters & getters
 void    set_bool(t_mtx *mutex, bool *dest, bool value);
 bool    get_bool(t_mtx *mutex, bool *value);

@@ -6,11 +6,11 @@
 /*   By: djuarez <djuarez@student.42barcelona.      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/18 19:02:01 by djuarez           #+#    #+#             */
-/*   Updated: 2025/04/22 16:30:04 by djuarez          ###   ########.fr       */
+/*   Updated: 2025/04/25 16:58:28 by djuarez          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <philo.h>
+#include "philo.h"
 
 void	set_bool(t_mtx *mutex, bool *dest, bool value)
 {
