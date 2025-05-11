@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   getters_setters.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: djuarez <djuarez@student.42barcelona.      +#+  +:+       +#+        */
+/*   By: djuarez <djuarez@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/18 19:02:01 by djuarez           #+#    #+#             */
-/*   Updated: 2025/04/25 16:58:28 by djuarez          ###   ########.fr       */
+/*   Updated: 2025/05/07 17:02:30 by djuarez          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,6 @@ bool	get_bool(t_mtx *mutex, bool *value)
 	return (ret);
 }
 
-//LONG
 long	get_long(t_mtx *mutex, long *value)
 {
 	long	ret;

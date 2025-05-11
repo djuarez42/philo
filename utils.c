@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   utils.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: djuarez <djuarez@student.42barcelona.      +#+  +:+       +#+        */
+/*   By: djuarez <djuarez@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/31 08:48:44 by djuarez           #+#    #+#             */
-/*   Updated: 2025/04/29 18:56:32 by djuarez          ###   ########.fr       */
+/*   Updated: 2025/05/09 20:55:39 by djuarez          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 
 long	gettime(t_time_code time_code)
 {
-	struct	timeval	tv;
+	struct timeval	tv;
 
 	if (gettimeofday(&tv, NULL) == -1)
 		error_exit("Gettimeofday failed");
@@ -34,20 +34,18 @@ void	precise_usleep(long usec, t_table *table)
 	long	start;
 	long	elapsed;
 	long	rem;
-	// usec is the time we want to sleep
+
 	start = gettime(MICROSECOND);
 	while (gettime(MICROSECOND) - start < usec)
 	{
 		if (simulation_finished(table))
-			break;
+			break ;
 		elapsed = gettime(MICROSECOND) - start;
 		rem = usec - elapsed;
-		// to get a spinlock threshold
-		if (rem > 1000)//still have time to sleep and save cpu
+		if (rem > 1000)
 			usleep(rem / 2);
 		else
 		{
-			//spinlock
 			while (gettime(MICROSECOND) - start < usec)
 				;
 		}
@@ -57,7 +55,7 @@ void	precise_usleep(long usec, t_table *table)
 void	clean(t_table *table)
 {
 	t_philo	*philo;
-	int	i;
+	int		i;
 
 	i = -1;
 	while (++i < table->philo_nbr)

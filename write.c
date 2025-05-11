@@ -3,36 +3,39 @@
 /*                                                        :::      ::::::::   */
 /*   write.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: djuarez <djuarez@student.42barcelona.      +#+  +:+       +#+        */
+/*   By: djuarez <djuarez@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/24 16:17:20 by djuarez           #+#    #+#             */
-/*   Updated: 2025/04/24 19:56:19 by djuarez          ###   ########.fr       */
+/*   Updated: 2025/05/07 17:09:45 by djuarez          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "philo.h"
 
-static void write_status_debug(t_philo_status status, 
-		t_philo *philo, long elapsed)
+static	void	write_status_debug(t_philo_status status, t_philo *philo,
+	long elapsed)
 {
 	if (TAKE_FIRST_FORK == status && !simulation_finished(philo->table))
-		printf(W"%6ld"RST" %d has taken the 1st fork\n"
-				"\t\t\tno"B"[Fork ID: %d]\n"RST, elapsed, 
-				philo->id, philo->first_fork->fork_id);
-	else if (TAKE_SECOND_FORK == status && 
-			!simulation_finished(philo->table))
-		printf(W"%6ld"RST" %d has taken the 2nd fork\n"
-				"\t\t\tno"B"[Fork ID: %d]\n"RST, elapsed, 
-				philo->id, philo->second_fork->fork_id);
+		printf(W"%6ld"B" %d has taken the 1° fork 🍴\n"
+			"\t\t\tno[🍴 id %d 🍴]\n"RST,
+			elapsed, philo->id, philo->first_fork->fork_id);
+	else if (TAKE_SECOND_FORK == status && !simulation_finished(philo->table))
+		printf(W"%6ld"B" %d has taken the 2° fork 🍴\n"
+			"\t\t\tno[🍴 id %d 🍴]\n"RST,
+			elapsed, philo->id, philo->second_fork->fork_id);
 	else if (EATING == status && !simulation_finished(philo->table))
-		printf(W"%6ld"C" %d is eating\n""\t\t\tY[Meals: %ld]\n"RST, 
-				elapsed, philo->id, philo->meals_counter);
+		printf(W"%6ld"C" %d is eating 🍜\n"
+			"\t\t\tY[🍜 %ld 🍜]\n"RST,
+			elapsed, philo->id, philo->meals_counter);
 	else if (SLEEPING == status && !simulation_finished(philo->table))
-		printf(W"%6ld"RST" %d is sleeping\n", elapsed, philo->id);
+		printf(W"%6ld"G" %d is sleeping 😴\n"RST,
+			elapsed, philo->id);
 	else if (THINKING == status && !simulation_finished(philo->table))
-		printf(W"%6ld"RST" %d is thinking\n", elapsed, philo->id);
+		printf(W"%6ld"Y" %d is thinking 🤔\n"RST,
+			elapsed, philo->id);
 	else if (DIED == status)
-		printf(RED"\t\t*** %6ld %d died ***\n"RST, elapsed, philo->id);
+		printf(RED"\t\t💀💀 %6ld %d died 💀💀\n"RST,
+			elapsed, philo->id);
 }
 
 void	write_status(t_philo_status status, t_philo *philo, bool debug)
@@ -48,23 +51,16 @@ void	write_status(t_philo_status status, t_philo *philo, bool debug)
 	else
 	{
 		if ((TAKE_FIRST_FORK == status || TAKE_SECOND_FORK == status)
-				&& !simulation_finished(philo->table))
-			printf (W"%-6ld"RST" %d has taken a fork\n", elapsed, 
-					philo->id);
+			&& !simulation_finished(philo->table))
+			printf (W"%-6ld"RST" %d has taken a fork\n", elapsed, philo->id);
 		else if (EATING == status && !simulation_finished(philo->table))
-			printf (W"%-6ld"C" %d is eating\n"RST, elapsed, 
-					philo->id);
-		else if (SLEEPING == status && 
-				!simulation_finished(philo->table))
-			printf (W"%-6ld"RST" %d is sleeping\n", 
-					elapsed, philo->id);
-		else if (THINKING == status && 
-				!simulation_finished(philo->table))
-			printf (W"%-6ld"RST" %d is thinking\n", elapsed, 
-					philo->id);
+			printf (W"%-6ld"C" %d is eating\n"RST, elapsed, philo->id);
+		else if (SLEEPING == status && !simulation_finished(philo->table))
+			printf (W"%-6ld"RST" %d is sleeping\n", elapsed, philo->id);
+		else if (THINKING == status && !simulation_finished(philo->table))
+			printf (W"%-6ld"RST" %d is thinking\n", elapsed, philo->id);
 		else if (DIED == status)
-			printf (W"%-6ld"C" %d died\n"RST, elapsed, 
-					philo->id);
+			printf (W"%-6ld"C" %d died\n"RST, elapsed, philo->id);
 	}
 	safe_mutex_handle(&philo->table->write_mutex, UNLOCK);
 }

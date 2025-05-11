@@ -3,23 +3,21 @@
 /*                                                        :::      ::::::::   */
 /*   synchro_utils.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: djuarez <djuarez@student.42barcelona.      +#+  +:+       +#+        */
+/*   By: djuarez <djuarez@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/20 14:49:11 by djuarez           #+#    #+#             */
-/*   Updated: 2025/04/26 17:05:57 by djuarez          ###   ########.fr       */
+/*   Updated: 2025/05/07 17:09:16 by djuarez          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "philo.h"
 
-//spinlock to synch philos start
 void	wait_all_threads(t_table *table)
 {
 	while (!get_bool(&table->table_mutex, &table->all_threads_ready))
-			;//spinlock
+		;
 }
 
-//monitor waits until all threads are running
 bool	all_threads_running(t_mtx *mutex, long *threads,
 		long philo_nbr)
 {
@@ -33,10 +31,23 @@ bool	all_threads_running(t_mtx *mutex, long *threads,
 	return (ret);
 }
 
-//Increase threads running to sync with the monitor
 void	increase_long(t_mtx *mutex, long *value)
 {
 	safe_mutex_handle(mutex, LOCK);
 	(*value)++;
 	safe_mutex_handle(mutex, UNLOCK);
+}
+
+void	de_synchonize_philos(t_philo *philo)
+{
+	if (philo->table->philo_nbr % 2 == 0)
+	{
+		if (philo->id % 2 == 0)
+			precise_usleep(30000, philo->table);
+	}
+	else
+	{
+		if (philo->id % 2 == 0)
+			thinking(philo, true);
+	}
 }

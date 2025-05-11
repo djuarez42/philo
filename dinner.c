@@ -3,31 +3,43 @@
 /*                                                        :::      ::::::::   */
 /*   dinner.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: djuarez <djuarez@student.42barcelona.      +#+  +:+       +#+        */
+/*   By: djuarez <djuarez@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/16 20:37:19 by djuarez           #+#    #+#             */
-/*   Updated: 2025/04/26 19:53:12 by djuarez          ###   ########.fr       */
+/*   Updated: 2025/05/07 16:48:40 by djuarez          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "philo.h"
-// TO DO
-static void	thinking(t_philo *philo)
+
+void	thinking(t_philo *philo, bool pre_simulation)
 {
-	write_status(THINKING, philo, DEBUG_MODE);
+	long	t_eat;
+	long	t_sleep;
+	long	t_think;
+
+	if (!pre_simulation)
+		write_status(THINKING, philo, DEBUG_MODE);
+	if (philo->table->philo_nbr % 2 == 0)
+		return ;
+	t_eat = philo->table->time_to_eat;
+	t_sleep = philo->table->time_to_sleep;
+	t_think = t_eat * 2 - t_sleep;
+	if (t_think < 0)
+		t_think = 0;
+	precise_usleep(t_think * 0.42, philo->table);
 }
 
-//lone_philo-> 1)fake lock the fork 2)sleep until the monitor will bust it
 void	*lone_philo(void *arg)
 {
 	t_philo	*philo;
 
 	philo = (t_philo *)arg;
 	wait_all_threads(philo->table);
-	set_long(&philo->philo_mutex, &philo->last_meal_time, 
-			gettime(MILLISECOND));
-	increase_long(&philo->table->table_mutex, 
-			&philo->table->threads_running_nbr);
+	set_long(&philo->philo_mutex, &philo->last_meal_time,
+		gettime(MILLISECOND));
+	increase_long(&philo->table->table_mutex,
+		&philo->table->threads_running_nbr);
 	write_status(TAKE_FIRST_FORK, philo, DEBUG_MODE);
 	while (!simulation_finished(philo->table))
 		usleep(200);
@@ -36,61 +48,41 @@ void	*lone_philo(void *arg)
 
 static void	eat(t_philo *philo)
 {
-	//1 taking forks
 	safe_mutex_handle(&philo->first_fork->fork, LOCK);
 	write_status(TAKE_FIRST_FORK, philo, DEBUG_MODE);
 	safe_mutex_handle(&philo->second_fork->fork, LOCK);
 	write_status(TAKE_SECOND_FORK, philo, DEBUG_MODE);
-	//2 eat, write eat, update last meal, update meals counter
-	set_long(&philo->philo_mutex, &philo->last_meal_time, gettime(MILLISECOND));//save time when philo have eat
+	set_long(&philo->philo_mutex, &philo->last_meal_time,
+		gettime(MILLISECOND));
 	philo->meals_counter++;
 	write_status(EATING, philo, DEBUG_MODE);
-	precise_usleep(philo->table->time_to_eat, philo->table);//specified amount of time when a philo is eating
+	precise_usleep(philo->table->time_to_eat, philo->table);
 	if (philo->table->nbr_limit_meals > 0
 		&& philo->meals_counter == philo->table->nbr_limit_meals)
-		set_bool(&philo->philo_mutex, &philo->full, true); // vrified if philo have reach the amount of limit
-	//3release the forks                                       // meals and set bool to thrue if the amount has been reached
+		set_bool(&philo->philo_mutex, &philo->full, true);
 	safe_mutex_handle(&philo->first_fork->fork, UNLOCK);
 	safe_mutex_handle(&philo->second_fork->fork, UNLOCK);
 }
-
-
-
 
 void	*dinner_simulation(void *data)
 {
 	t_philo	*philo;
 
 	philo = (t_philo *)data;
-	//spinlock
 	wait_all_threads(philo->table);
-
-	//set time last meal
-	set_long(&philo->philo_mutex, &philo->last_meal_time, 
-			gettime(MILLISECOND));
-	//sychro with monitor
-	//increase a table variable with all threads running
-	increase_long(&philo->table->table_mutex, 
-			philo->table->threads_running_nbr);// TO DO 
-	
-	
-	//set last meal time 
+	set_long(&philo->philo_mutex, &philo->last_meal_time,
+		gettime(MILLISECOND));
+	increase_long(&philo->table->table_mutex,
+		&philo->table->threads_running_nbr);
 	while (!simulation_finished(philo->table))
 	{
-		//1) am i full?
-		if (philo->full) // TO DO thread safe?
+		if (philo->full)
 			break ;
-		//2) eat
 		eat(philo);
-		//3) sleep ->  precise usleep (completed) // write _status(completed) 
 		write_status(SLEEPING, philo, DEBUG_MODE);
 		precise_usleep(philo->table->time_to_sleep, philo->table);
-
-
-		//4) think
-		thinking(philo); //  TO DO 
+		thinking(philo, false);
 	}
-
 	return (NULL);
 }
 
@@ -102,27 +94,20 @@ void	dinner_start(t_table *table)
 	if (0 == table->nbr_limit_meals)
 		return ;
 	else if (1 == table->philo_nbr)
-		safe_thread_handle(&table->philos[0].thread_id, lone_philo, 
-				&table->philos[0], CREATE);
+		safe_thread_handle(&table->philos[0].thread_id,
+			lone_philo, &table->philos[0], CREATE);
 	else
 	{
 		while (++i < table->philo_nbr)
-			safe_thread_handle(&table->philos[i].thread_id, dinner_simulation,
-			 &table->philos[i], CREATE);
+			safe_thread_handle(&table->philos[i].thread_id,
+				dinner_simulation, &table->philos[i], CREATE);
 	}
-	//MONITOR
-	safe_thread_handle(&table->monitor, monitor_dinner, table, CREATE);// TO DO 
-	//start of simulation
+	safe_thread_handle(&table->monitor, monitor_dinner, table, CREATE);
 	table->start_simulation = gettime(MILLISECOND);
-	//now all threads are ready!
 	set_bool(&table->table_mutex, &table->all_threads_ready, true);
-	//wait for everyone
 	i = -1;
 	while (++i < table->philo_nbr)
 		safe_thread_handle(&table->philos[i].thread_id, NULL, NULL, JOIN);
-	// if we manage to reach this line, all philos are FULL!
 	set_bool(&table->table_mutex, &table->end_simulation, true);
-	//Join monitor
-	safe_threat_handle(table->monitor, NULL, NULL, JOIN);
+	safe_thread_handle(&table->monitor, NULL, NULL, JOIN);
 }
-
